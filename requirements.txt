@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+pandas
+numpy
+scikit-learn
+matplotlib
+python-multipart
+openai
+langchain
+langchain-community
+langchain-text-splitters
+chromadb
+sentence-transformers
+python-dotenv
+plotly

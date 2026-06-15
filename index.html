@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Data Lab</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#020817;
+    color:white;
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:370px;
+    background:#071226;
+    border-right:1px solid #1e293b;
+    padding:25px;
+    overflow:auto;
+}
+
+.logo{
+    font-size:42px;
+    font-weight:bold;
+    color:#3b82f6;
+    margin-bottom:35px;
+}
+
+.section-title{
+    color:#64748b;
+    margin-bottom:15px;
+    letter-spacing:2px;
+    font-size:13px;
+}
+
+.upload-box{
+    border:2px dashed #1e293b;
+    border-radius:18px;
+    padding:40px;
+    text-align:center;
+    margin-bottom:20px;
+    background:#091427;
+    min-height:220px;
+}
+
+.upload-box h3{
+    margin-top:15px;
+    font-size:30px;
+}
+
+.upload-box p{
+    margin-top:10px;
+    color:#64748b;
+}
+
+#uploadText{
+    font-size:14px;
+    word-break:break-word;
+    overflow-wrap:break-word;
+    max-width:250px;
+    margin:auto;
+}
+
+input,
+select{
+    width:100%;
+    padding:15px;
+    margin-top:12px;
+    border-radius:14px;
+    border:1px solid #1e293b;
+    background:#0f172a;
+    color:white;
+    font-size:15px;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    margin-top:18px;
+    border:none;
+    border-radius:14px;
+    background:#3b82f6;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#2563eb;
+    transform:translateY(-2px);
+}
+
+label{
+    display:block;
+    margin-top:18px;
+    color:#94a3b8;
+}
+
+#status{
+    margin-top:15px;
+    color:#10b981;
+    font-size:15px;
+}
+
+/* MAIN */
+
+.main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+}
+
+/* TOPBAR */
+
+.topbar{
+    height:70px;
+    background:#071226;
+    border-bottom:1px solid #1e293b;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px;
+}
+
+.backend{
+    color:#10b981;
+}
+
+/* TABS */
+
+.tabs{
+    display:flex;
+    gap:30px;
+    padding:20px 30px;
+    border-bottom:1px solid #1e293b;
+}
+
+.tab{
+    cursor:pointer;
+    color:#94a3b8;
+    font-size:20px;
+    font-weight:600;
+}
+
+.active{
+    color:#3b82f6;
+}
+
+/* CONTENT */
+
+.content{
+    flex:1;
+    overflow:auto;
+    padding:25px;
+}
+
+/* RESULT BOX */
+
+.result-box{
+    background:#071226;
+    border:1px solid #1e293b;
+    border-radius:20px;
+    padding:25px;
+}
+
+/* OUTPUT */
+
+#output{
+
+    background:#020617;
+
+    border:1px solid #1e293b;
+
+    border-radius:16px;
+
+    min-height:250px;
+
+    padding:25px;
+
+    margin-top:20px;
+
+    overflow:auto;
+
+    line-height:1.9;
+
+    white-space:pre-wrap;
+
+    font-size:15px;
+
+    color:#f8fafc;
+}
+
+/* AI RESULT FORMAT */
+
+.ai-result{
+
+    line-height:1.9;
+
+    font-size:15px;
+
+    color:#e2e8f0;
+}
+
+.ai-result h2{
+
+    color:#3b82f6;
+
+    margin-bottom:15px;
+}
+
+.ai-result b{
+
+    color:#60a5fa;
+}
+
+/* CHART */
+
+.chart-controls{
+    display:flex;
+    gap:15px;
+    margin-bottom:25px;
+    flex-wrap:wrap;
+}
+
+.chart-btn{
+    width:auto;
+    padding:12px 22px;
+    border-radius:30px;
+    background:#0f172a;
+    border:1px solid #1e293b;
+}
+
+.chart-container{
+    background:#0f172a;
+    border:1px solid #1e293b;
+    border-radius:18px;
+    padding:20px;
+    height:500px;
+}
+
+canvas{
+    background:white;
+    border-radius:12px;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#334155;
+    border-radius:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+    <div class="logo">
+        AI.DATA.LAB
+    </div>
+
+    <div class="section-title">
+        DATASET
+    </div>
+
+    <div class="upload-box"
+     onclick="document.getElementById('file').click()"
+     style="cursor:pointer;">
+
+    <div id="uploadIcon" style="font-size:55px;">📂</div>
+
+   <h3 id="uploadTitle">Upload CSV</h3>
+
+<p id="uploadText">
+Click here to select dataset
+</p>
+
+</div>
+
+   
+    <input
+    type="file"
+    id="file"
+    style="display:none;">
+
+<div id="selectedFile"
+     style="
+     margin-top:15px;
+     color:#10b981;
+     font-size:15px;
+     min-height:25px;">
+</div>
+
+    <button onclick="uploadFile()">
+        ⬆ Upload Dataset
+    </button>
+
+    <div id="status"></div>
+
+    <br><br>
+
+    <div class="section-title">
+        ANALYSIS
+    </div>
+
+    <label>Mode</label>
+
+    <select id="mode">
+
+        <option value="llm">
+            LLM — Natural Language Insights
+        </option>
+
+        <option value="ml">
+            ML — Machine Learning
+        </option>
+
+        <option value="rag">
+            RAG — Context Search
+        </option>
+
+    </select>
+
+    <label>Query</label>
+
+    <input
+        type="text"
+        id="query"
+        placeholder="e.g give summary or linear regression"
+    >
+
+    <button onclick="analyze()">
+        ▶ Analyze
+    </button>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+    <!-- TOPBAR -->
+
+    <div class="topbar">
+
+        <div>
+            <b>AI Data Lab Dashboard</b>
+        </div>
+
+        <div class="backend">
+            ● backend @ 127.0.0.1:8000
+        </div>
+
+    </div>
+
+    <!-- TABS -->
+
+    <div class="tabs">
+
+        <div
+            class="tab active"
+            id="analysisTab"
+            onclick="showAnalysis()"
+        >
+            📊 Analysis
+        </div>
+
+        <div
+            class="tab"
+            id="visualizeTab"
+            onclick="showVisualize()"
+        >
+            📈 Visualize
+        </div>
+
+    </div>
+
+    <!-- CONTENT -->
+
+    <div class="content">
+
+        <!-- ANALYSIS -->
+
+        <div
+            id="analysisSection"
+            class="result-box"
+        >
+
+            <h2>📊 AI Analysis</h2>
+
+            <div id="output">
+                Results will appear here...
+            </div>
+
+        </div>
+
+        <!-- VISUALIZATION -->
+
+        <div
+            id="visualizeSection"
+            class="result-box"
+            style="display:none;"
+        >
+
+            <h2 style="margin-bottom:25px;">
+                📈 Data Visualization
+            </h2>
+
+            <div class="chart-controls">
+
+                <select id="xColumn"></select>
+                
+                <select id="yColumn"></select>
+
+                <button
+                    class="chart-btn"
+                    onclick="drawChart('bar')"
+                >
+                    📊 Bar
+                </button>
+
+                <button
+                    class="chart-btn"
+                    onclick="drawChart('line')"
+                >
+                    📈 Line
+                </button>
+
+                <button
+                    class="chart-btn"
+                    onclick="drawChart('pie')"
+                >
+                    🥧 Pie
+                </button>
+
+                <button
+                    class="chart-btn"
+                    onclick="drawChart('scatter')"
+                >
+                    ⚪ Scatter
+                </button>
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="myChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const API = "http://127.0.0.1:8000";
+
+let chart;
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+    const fileInput =
+    document.getElementById("file");
+
+    fileInput.addEventListener("change",function(){
+
+        const file = this.files[0];
+
+        if(file){
+
+            document.getElementById(
+                "selectedFile"
+            ).innerHTML =
+            `✅ Selected: ${file.name}`;
+        }
+    });
+
+});
+
+/* ===========================
+   UPLOAD DATASET
+=========================== */
+
+async function loadColumns(){
+
+    try{
+
+        const response =
+        await fetch(API + "/columns");
+
+        const data =
+        await response.json();
+
+        console.log(data);
+
+        const x =
+        document.getElementById("xColumn");
+
+        const y =
+        document.getElementById("yColumn");
+
+        x.innerHTML =
+        '<option value="">Select X Column</option>';
+
+        y.innerHTML =
+        '<option value="">Select Y Column</option>';
+
+        if(data.error){
+
+            console.error(data.error);
+
+            return;
+        }
+
+        // X Dropdown = All Columns
+
+        data.all_columns.forEach(col => {
+
+            x.innerHTML +=
+            `<option value="${col}">${col}</option>`;
+        });
+
+        // Y Dropdown = Numeric Columns Only
+
+        data.numeric_columns.forEach(col => {
+
+            y.innerHTML +=
+            `<option value="${col}">${col}</option>`;
+        });
+
+    }
+
+    catch(error){
+
+        console.error(error);
+    }
+}
+async function uploadFile(){
+
+    const file =
+    document.getElementById("file").files[0];
+
+    if(!file){
+
+        alert("Please select CSV file");
+
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    document.getElementById("status").innerHTML =
+    "⏳ Uploading dataset...";
+
+    try{
+
+        const response = await fetch(
+            `${API}/upload`,
+            {
+                method:"POST",
+                body:formData
+            }
+        );
+
+        const data = await response.json();
+        document.getElementById("uploadIcon").innerHTML = "📄";
+
+document.getElementById("uploadTitle").innerHTML =
+"Dataset Uploaded";
+
+document.getElementById("uploadText").innerHTML =
+file.name;
+
+document.getElementById("uploadText").style.color =
+"#10b981";
+        
+
+
+
+document.querySelector(".upload-box").onclick = function () {
+    document.getElementById("file").click();
+};
+
+        console.log(data);
+
+        document.getElementById("status").innerHTML =
+`✅ Uploaded: ${file.name}`;
+
+document.getElementById("selectedFile").innerHTML =
+`✅ Uploaded: ${file.name}`;
+
+
+document.querySelector(".upload-box").onclick =
+function(){
+
+    document.getElementById("file").click();
+};
+
+        await loadColumns();
+
+        
+
+document.querySelector(".upload-box").onclick =
+function(){
+    document.getElementById("file").click();
+};
+
+        document.getElementById("output").innerHTML =
+        `
+        <div class="ai-result">
+            <h2>Dataset Uploaded Successfully</h2>
+            <p>Your dataset is now ready for:</p>
+
+            <br>
+
+            ✅ AI Insights<br>
+            ✅ Machine Learning Analysis<br>
+            ✅ RAG Context Search<br>
+            ✅ Data Visualization
+        </div>
+        `;
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+        document.getElementById("status").innerHTML =
+        "❌ Upload failed";
+
+        document.getElementById("output").innerHTML =
+        `
+        <div class="ai-result">
+            Upload failed. Check backend server.
+        </div>
+        `;
+    }
+}
+
+/* ===========================
+   ANALYZE
+=========================== */
+
+async function analyze(){
+
+    const mode =
+    document.getElementById("mode").value;
+
+    const query =
+    document.getElementById("query").value;
+
+    const output =
+    document.getElementById("output");
+
+    if(!query){
+
+        alert("Enter query");
+
+        return;
+    }
+
+    output.innerHTML =
+    `
+    <div class="ai-result">
+        ⏳ Processing analysis...
+    </div>
+    `;
+
+    try{
+
+        const response = await fetch(
+            `${API}/analyze?mode=${mode}&query=${query}`,
+            {
+                method:"POST"
+            }
+        );
+
+        const data = await response.json();
+
+        console.log(data);
+
+        if(data.result){
+
+            let formatted =
+            data.result
+            .replace(/\\n/g, "<br><br>")
+            .replace(/\n/g, "<br><br>");
+
+            output.innerHTML =
+            `
+            <div class="ai-result">
+                ${formatted}
+            </div>
+            `;
+        }
+
+        else{
+
+            output.innerHTML =
+            `
+            <div class="ai-result">
+                <pre>
+${JSON.stringify(data, null, 2)}
+                </pre>
+            </div>
+            `;
+        }
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+        output.innerHTML =
+        `
+        <div class="ai-result">
+            ❌ Analysis failed
+        </div>
+        `;
+    }
+}
+
+/* ===========================
+   VISUALIZATION
+=========================== */
+
+async function drawChart(type){
+
+    try{
+
+       const x =
+document.getElementById("xColumn").value;
+
+const y =
+document.getElementById("yColumn").value;
+
+const response =
+await fetch(
+
+`${API}/visualize?chart=${type}&x_col=${x}&y_col=${y}`
+
+);
+
+        const data = await response.json();
+
+        console.log(data);
+
+        if(data.error){
+
+            alert(data.error);
+
+            return;
+        }
+
+        const ctx =
+        document.getElementById("myChart");
+
+        if(chart){
+
+            chart.destroy();
+        }
+
+        chart = new Chart(ctx, {
+
+            type:type,
+
+            data:{
+                labels:data.labels,
+
+                datasets:data.datasets
+            },
+
+            options:{
+
+                responsive:true,
+
+                maintainAspectRatio:false
+            }
+        });
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+        alert("Visualization failed");
+    }
+}
+
+/* ===========================
+   TABS
+=========================== */
+
+function showAnalysis(){
+
+    document.getElementById("analysisSection").style.display =
+    "block";
+
+    document.getElementById("visualizeSection").style.display =
+    "none";
+
+    document.getElementById("analysisTab").classList.add("active");
+
+    document.getElementById("visualizeTab").classList.remove("active");
+}
+
+async function showVisualize(){
+
+    await loadColumns();
+
+    document.getElementById(
+        "analysisSection"
+    ).style.display = "none";
+
+    document.getElementById(
+        "visualizeSection"
+    ).style.display = "block";
+
+    document.getElementById(
+        "visualizeTab"
+    ).classList.add("active");
+
+    document.getElementById(
+        "analysisTab"
+    ).classList.remove("active");
+}
+
+</script>
+
+</body>
+</html>
